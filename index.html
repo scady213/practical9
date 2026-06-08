@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Практична робота: DOM та Події</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f4f9; }
+        #app-container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        form { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 12px; cursor: pointer; border: none; border-radius: 4px; background: #007bff; color: white; }
+        button:hover { background: #0056b3; }
+        .item-list { list-style: none; padding: 0; margin-bottom: 20px; border: 1px solid #eee; min-height: 50px; }
+        .item-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; background: #fff; transition: all 0.3s; }
+        .item-list li:last-child { border-bottom: none; }
+        .complete-btn { background: #28a745; margin-right: 5px; }
+        .complete-btn:hover { background: #218838; }
+        .delete-btn { background: #dc3545; }
+        .delete-btn:hover { background: #c82333; }
+        .is-active { background-color: #e7f1ff !important; border-left: 5px solid #007bff; }
+        .is-completed { text-decoration: line-through; opacity: 0.5; background: #f8f9fa !important; }
+        #info-panel { background: #e9ecef; padding: 10px; border-radius: 4px; font-size: 14px; font-weight: bold; margin-top: 15px; }
+        .controls { display: flex; gap: 10px; }
+        .gen-btn { background: #17a2b8; }
+        .gen-btn:hover { background: #138496; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <h2>Мій динамічний список</h2>
+    
+    <form id="item-form">
+        <input type="text" id="item-input" placeholder="Введіть текст..." autocomplete="off">
+        <button type="submit">Додати</button>
+    </form>
+
+    <ul class="item-list" id="list-root"></ul>
+
+    <div class="controls">
+        <button id="clear-all-btn">Очистити весь список</button>
+        <button id="generate-btn" class="gen-btn">Згенерувати 20 елементів</button>
+    </div>
+
+    <div id="info-panel">Ширина: 0px | Висота: 0px</div>
+</div>
+
+<script>
+    const itemForm = document.getElementById('item-form');
+    const itemInput = document.getElementById('item-input');
+    const listRoot = document.getElementById('list-root');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+    const generateBtn = document.getElementById('generate-btn');
+    const infoPanel = document.getElementById('info-panel');
+
+    function updateMetrics() {
+        const width = listRoot.offsetWidth;
+        const height = listRoot.offsetHeight;
+        infoPanel.textContent = `Ширина: ${width}px | Висота: ${height}px`;
+    }
+
+    itemForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        const text = itemInput.value.trim();
+        if (text === '') return;
+
+        const li = document.createElement('li');
+        
+        const textSpan = document.createElement('span');
+        textSpan.textContent = text;
+        li.appendChild(textSpan);
+
+        const btnContainer = document.createElement('div');
+
+        const compBtn = document.createElement('button');
+        compBtn.textContent = 'Виконано';
+        compBtn.className = 'complete-btn';
+        
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Видалити';
+        delBtn.className = 'delete-btn';
+
+        btnContainer.appendChild(compBtn);
+        btnContainer.appendChild(delBtn);
+        li.appendChild(btnContainer);
+
+        listRoot.appendChild(li);
+
+        itemInput.value = '';
+        itemInput.focus();
+        updateMetrics();
+    });
+
+    listRoot.addEventListener('click', function(event) {
+        const target = event.target;
+
+        if (target.classList.contains('delete-btn')) {
+            const li = target.closest('li');
+            li.remove();
+            updateMetrics();
+        }
+
+        if (target.classList.contains('complete-btn')) {
+            const li = target.closest('li');
+            li.classList.toggle('is-completed');
+        }
+    });
+
+    clearAllBtn.addEventListener('click', function() {
+        while (listRoot.firstChild) {
+            listRoot.removeChild(listRoot.firstChild);
+        }
+        updateMetrics();
+    });
+
+    generateBtn.addEventListener('click', function() {
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 1; i <= 20; i++) {
+            const li = document.createElement('li');
+            li.classList.add('is-active');
+            
+            const textSpan = document.createElement('span');
+            textSpan.textContent = `Тестовий елемент №${i}`;
+            li.appendChild(textSpan);
+
+            const btnContainer = document.createElement('div');
+            const compBtn = document.createElement('button');
+            compBtn.textContent = 'Виконано';
+            compBtn.className = 'complete-btn';
+            const delBtn = document.createElement('button');
+            delBtn.textContent = 'Видалити';
+            delBtn.className = 'delete-btn';
+
+            btnContainer.appendChild(compBtn);
+            btnContainer.appendChild(delBtn);
+            li.appendChild(btnContainer);
+
+            fragment.appendChild(li);
+        }
+
+        listRoot.appendChild(fragment);
+        updateMetrics();
+    });
+
+    window.addEventListener('resize', updateMetrics);
+    
+    updateMetrics();
+</script>
+
+</body>
+</html>
